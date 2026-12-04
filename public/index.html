@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoomieTab — Control de Gastos Compartidos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- HUD Superior estilo Airbnb -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16" />
+            <path d="M3 21h18" />
+            <circle cx="15" cy="12" r="1" fill="#FFFFFF" />
+          </svg>
+        </span>
+        <span class="brand-name">RoomieTab</span>
+        <span class="brand-tag">Departamento 4B</span>
+      </div>
+
+      <nav class="hud-tabs" aria-label="Navegacion principal">
+        <button class="hud-tab active" data-view="resumen">Resumen y Cuotas</button>
+        <button class="hud-tab" data-view="balances">Division por Roomie</button>
+        <button class="hud-tab" data-view="auditoria">Historial de Pagos</button>
+      </nav>
+
+      <div class="session-controls">
+        <label for="selectorUsuario" class="session-label">Sesion activa</label>
+        <select id="selectorUsuario" class="session-select"></select>
+        <span id="badgeRol" class="role-badge">Admin</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Alerta de permisos para rol Invitado -->
+    <div id="bannerInvitado" class="notice-bar hidden">
+      Modo de solo lectura activo. El perfil Invitado puede auditar movimientos y comprobantes, pero no registrar ni liquidar cuotas.
+    </div>
+
+    <!-- Barra de acciones y metricas clave -->
+    <section class="summary-grid">
+      <article class="metric-card">
+        <span class="metric-label">Gasto total del periodo</span>
+        <strong class="metric-value mono" id="kpiTotal">$0.00</strong>
+        <span class="metric-sub" id="kpiConteo">0 cuotas registradas</span>
+      </article>
+
+      <article class="metric-card">
+        <span class="metric-label">Saldo liquidado</span>
+        <strong class="metric-value mono text-success" id="kpiPagado">$0.00</strong>
+        <span class="metric-sub">Comprobantes verificados</span>
+      </article>
+
+      <article class="metric-card">
+        <span class="metric-label">Pendiente por cubrir</span>
+        <strong class="metric-value mono text-warning" id="kpiPendiente">$0.00</strong>
+        <span class="metric-sub">Requiere liquidacion</span>
+      </article>
+
+      <article class="metric-card action-card">
+        <div>
+          <span class="metric-label">Nueva operacion</span>
+          <p class="action-hint">Valida fronteras de entrada y asigna division</p>
+        </div>
+        <button id="btnAbrirCuota" class="btn-primary">Registrar cuota</button>
+      </article>
+    </section>
+
+    <!-- VISTA 1: Resumen y Cuotas -->
+    <section id="view-resumen" class="view-section active">
+      <div class="section-header">
+        <div>
+          <h1>Cuotas compartidas</h1>
+          <p class="section-desc">Control de servicios, renta y gastos operativos del hogar.</p>
+        </div>
+        <div class="filter-group">
+          <button class="filter-pill active" data-filter="TODAS">Todas</button>
+          <button class="filter-pill" data-filter="LUZ">Luz</button>
+          <button class="filter-pill" data-filter="AGUA">Agua</button>
+          <button class="filter-pill" data-filter="RENTA">Renta</button>
+        </div>
+      </div>
+
+      <div id="gridCuotas" class="cuotas-grid"></div>
+    </section>
+
+    <!-- VISTA 2: Division por Roomie -->
+    <section id="view-balances" class="view-section">
+      <div class="section-header">
+        <div>
+          <h1>Balance por integrante</h1>
+          <p class="section-desc">Desglose individual segun regla de reparto (Equitativa, Porcentaje o Monto Exacto).</p>
+        </div>
+      </div>
+      <div id="gridRoomies" class="roomies-grid"></div>
+    </section>
+
+    <!-- VISTA 3: Historial de Pagos -->
+    <section id="view-auditoria" class="view-section">
+      <div class="section-header">
+        <div>
+          <h1>Bitacora de liquidaciones</h1>
+          <p class="section-desc">Registro cronologico de abonos y archivos adjuntos validados.</p>
+        </div>
+        <button id="btnResetDemo" class="btn-secondary">Restaurar datos base</button>
+      </div>
+      <div class="table-wrapper">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Folio</th>
+              <th>Fecha</th>
+              <th>Concepto</th>
+              <th>Integrante</th>
+              <th>Comprobante</th>
+              <th class="text-right">Monto abonado</th>
+            </tr>
+          </thead>
+          <tbody id="tablaPagosBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: Registrar Cuota (Validacion P4 Valores Limite + P5 Allpairs) -->
+  <div id="modalCuota" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tituloModalCuota">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="tituloModalCuota">Registrar cuota</h2>
+        <button type="button" class="btn-close" data-close="modalCuota">Cerrar</button>
+      </div>
+
+      <form id="formCuota" novalidate>
+        <div class="form-grid">
+          <div class="form-field full">
+            <label for="inputConcepto">Concepto (1 a 20 letras alfabeticas)</label>
+            <input type="text" id="inputConcepto" placeholder="Ej. ReciboLuz" autocomplete="off" />
+            <span class="field-hint">Solo caracteres A-Z / a-z. Sin espacios, numeros ni simbolos.</span>
+          </div>
+
+          <div class="form-field">
+            <label for="inputMonto">Monto en MXN (1 a 999)</label>
+            <input type="number" id="inputMonto" placeholder="Ej. 450" />
+          </div>
+
+          <div class="form-field">
+            <label for="selectCategoria">Categoria</label>
+            <select id="selectCategoria">
+              <option value="LUZ">LUZ</option>
+              <option value="AGUA">AGUA</option>
+              <option value="RENTA">RENTA</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="selectTipoGasto">Tipo de gasto</label>
+            <select id="selectTipoGasto">
+              <option value="Fijo">Fijo</option>
+              <option value="Variable">Variable</option>
+              <option value="Urgente">Urgente</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="selectDivision">Metodo de division</label>
+            <select id="selectDivision">
+              <option value="Equitativa">Equitativa (50% / 50%)</option>
+              <option value="Porcentaje">Porcentaje personalizado</option>
+              <option value="MontoExacto">Monto exacto por persona</option>
+            </select>
+          </div>
+
+          <div id="boxDivisionCustom" class="form-field full hidden">
+            <label id="labelDivisionCustom">Distribucion entre integrantes</label>
+            <div class="split-inputs">
+              <div>
+                <span class="mini-label">Diego Verduzco (Casero / Admin)</span>
+                <input type="number" id="splitUser1" value="50" />
+              </div>
+              <div>
+                <span class="mini-label">Sofia Rebeca (Roomie)</span>
+                <input type="number" id="splitUser2" value="50" />
+              </div>
+            </div>
+          </div>
+
+          <div class="form-field">
+            <label for="selectComprobante">Tipo de comprobante</label>
+            <select id="selectComprobante">
+              <option value="SinImagen">SinImagen</option>
+              <option value="ConImagen">ConImagen (.jpg / .png)</option>
+              <option value="PDF">PDF (.pdf)</option>
+            </select>
+          </div>
+
+          <div class="form-field">
+            <label for="inputArchivoCuota">Nombre de archivo adjunto</label>
+            <input type="text" id="inputArchivoCuota" placeholder="Opcional si es SinImagen" disabled />
+          </div>
+        </div>
+
+        <div id="errorCuota" class="form-error hidden"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close="modalCuota">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar registro</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Procesar Pago (Validacion P3 Ruta Basica) -->
+  <div id="modalPago" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tituloModalPago">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="tituloModalPago">Liquidar cuota</h2>
+        <button type="button" class="btn-close" data-close="modalPago">Cerrar</button>
+      </div>
+
+      <form id="formPago" novalidate>
+        <input type="hidden" id="pagoCuotaId" />
+        <div class="payment-summary">
+          <span id="pagoConceptoTitulo" class="payment-title">Concepto</span>
+          <span id="pagoSaldoInfo" class="mono">Saldo pendiente: $0</span>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="inputMontoAbono">Monto a abonar (MXN)</label>
+            <input type="number" id="inputMontoAbono" />
+          </div>
+
+          <div class="form-field">
+            <label for="inputArchivoPago">Archivo comprobante (.jpg, .png, .pdf)</label>
+            <input type="text" id="inputArchivoPago" placeholder="transferencia_01.pdf" />
+          </div>
+        </div>
+
+        <div id="errorPago" class="form-error hidden"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" data-close="modalPago">Cancelar</button>
+          <button type="submit" class="btn-primary">Confirmar pago</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
