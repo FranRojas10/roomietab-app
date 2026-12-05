@@ -51,14 +51,8 @@ function sincronizarRutaActual() {
 }
 
 function mostrarLogin() {
-  renderizarCuentasRapidasLogin();
   document.getElementById('errorLogin').classList.add('hidden');
   document.getElementById('formLogin').reset();
-  const actual = obtenerUsuarioActivo();
-  if (actual) {
-    const slug = actual.nombre.toLowerCase().replace(/\s+/g, '.');
-    document.getElementById('loginCorreo').value = `${slug}@roomietab.mx`;
-  }
   document.getElementById('appShell').classList.add('hidden');
   document.getElementById('loginView').classList.remove('hidden');
   window.history.pushState({ vista: 'login' }, '', '/login');
@@ -71,27 +65,6 @@ function ocultarLogin(pushHistory = true) {
     window.history.pushState({ vista: 'resumen' }, '', '/cuotas');
   }
 }
-
-function renderizarCuentasRapidasLogin() {
-  const contenedor = document.getElementById('loginQuickList');
-  if (!contenedor) return;
-  contenedor.innerHTML = estadoGlobal.usuarios.map((u) => `
-    <button type="button" class="quick-account-btn" onclick="iniciarSesionRapida(${u.id})">
-      <div>
-        <strong style="font-size:0.88rem; display:block;">${u.nombre}</strong>
-        <span class="field-hint">${u.habitacion}</span>
-      </div>
-      <span class="role-badge">${u.rol === 'Admin' ? 'Casero / Admin' : u.rol}</span>
-    </button>
-  `).join('');
-}
-
-window.iniciarSesionRapida = function (id) {
-  usuarioActivoId = Number(id);
-  renderizarSelectorUsuarios();
-  renderizarTodo();
-  ocultarLogin(true);
-};
 
 function activarVista(vista, pushHistory = true) {
   document.querySelectorAll('.hud-tab').forEach((b) => {
@@ -331,7 +304,7 @@ function configurarEventos() {
     }
 
     if (pass !== '1234' && pass !== 'roomie2026') {
-      errorBox.textContent = 'Contrasena incorrecta. Usa la clave de demostracion 1234.';
+      errorBox.textContent = 'Contrasena incorrecta.';
       errorBox.classList.remove('hidden');
       return;
     }
