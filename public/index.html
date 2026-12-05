@@ -11,10 +11,126 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- HUD Superior estilo Airbnb -->
-  <header class="topbar">
-    <div class="topbar-inner">
-      <div class="brand">
+  <div id="appShell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16" />
+              <path d="M3 21h18" />
+              <circle cx="15" cy="12" r="1" fill="#FFFFFF" />
+            </svg>
+          </span>
+          <span class="brand-name">RoomieTab</span>
+          <span class="brand-tag">Departamento 4B</span>
+        </div>
+
+        <nav class="hud-tabs" aria-label="Navegacion principal">
+          <button class="hud-tab active" data-view="resumen">Resumen y Cuotas</button>
+          <button class="hud-tab" data-view="balances">Division por Roomie</button>
+          <button class="hud-tab" data-view="auditoria">Historial de Pagos</button>
+        </nav>
+
+        <div class="session-controls">
+          <label for="selectorUsuario" class="session-label">Sesion activa</label>
+          <select id="selectorUsuario" class="session-select"></select>
+          <span id="badgeRol" class="role-badge">Admin</span>
+          <button type="button" id="btnAbrirLogin" class="btn-secondary btn-login-nav">Iniciar sesion</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="bannerInvitado" class="notice-bar hidden">
+        Modo de solo lectura activo. El perfil Invitado puede auditar movimientos y comprobantes, pero no registrar ni liquidar cuotas.
+      </div>
+
+      <section class="summary-grid">
+        <article class="metric-card">
+          <span class="metric-label">Gasto total del periodo</span>
+          <strong class="metric-value mono" id="kpiTotal">$0.00</strong>
+          <span class="metric-sub" id="kpiConteo">0 cuotas registradas</span>
+        </article>
+
+        <article class="metric-card">
+          <span class="metric-label">Saldo liquidado</span>
+          <strong class="metric-value mono text-success" id="kpiPagado">$0.00</strong>
+          <span class="metric-sub">Comprobantes verificados</span>
+        </article>
+
+        <article class="metric-card">
+          <span class="metric-label">Pendiente por cubrir</span>
+          <strong class="metric-value mono text-warning" id="kpiPendiente">$0.00</strong>
+          <span class="metric-sub">Requiere liquidacion</span>
+        </article>
+
+        <article class="metric-card action-card">
+          <div>
+            <span class="metric-label">Nueva operacion</span>
+            <p class="action-hint">Valida fronteras de entrada y asigna division</p>
+          </div>
+          <button id="btnAbrirCuota" class="btn-primary">Registrar cuota</button>
+        </article>
+      </section>
+
+      <section id="view-resumen" class="view-section active">
+        <div class="section-header">
+          <div>
+            <h1>Cuotas compartidas</h1>
+            <p class="section-desc">Control de servicios, renta y gastos operativos del hogar.</p>
+          </div>
+          <div class="filter-group">
+            <button class="filter-pill active" data-filter="TODAS">Todas</button>
+            <button class="filter-pill" data-filter="LUZ">Luz</button>
+            <button class="filter-pill" data-filter="AGUA">Agua</button>
+            <button class="filter-pill" data-filter="RENTA">Renta</button>
+          </div>
+        </div>
+
+        <div id="gridCuotas" class="cuotas-grid"></div>
+      </section>
+
+      <section id="view-balances" class="view-section">
+        <div class="section-header">
+          <div>
+            <h1>Balance por integrante</h1>
+            <p class="section-desc">Desglose individual segun regla de reparto (Equitativa, Porcentaje o Monto Exacto).</p>
+          </div>
+        </div>
+        <div id="gridRoomies" class="roomies-grid"></div>
+      </section>
+
+      <section id="view-auditoria" class="view-section">
+        <div class="section-header">
+          <div>
+            <h1>Bitacora de liquidaciones</h1>
+            <p class="section-desc">Registro cronologico de abonos y archivos adjuntos validados.</p>
+          </div>
+          <button id="btnResetDemo" class="btn-secondary">Restaurar datos base</button>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Folio</th>
+                <th>Fecha</th>
+                <th>Concepto</th>
+                <th>Integrante</th>
+                <th>Comprobante</th>
+                <th class="text-right">Monto abonado</th>
+              </tr>
+            </thead>
+            <tbody id="tablaPagosBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="loginView" class="login-screen hidden">
+    <div class="login-card">
+      <div class="login-header">
         <span class="brand-mark" aria-hidden="true">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16" />
@@ -22,116 +138,39 @@
             <circle cx="15" cy="12" r="1" fill="#FFFFFF" />
           </svg>
         </span>
-        <span class="brand-name">RoomieTab</span>
-        <span class="brand-tag">Departamento 4B</span>
+        <div>
+          <h1 class="login-title">Iniciar sesion en RoomieTab</h1>
+          <p class="login-subtitle">Acceso al panel de administracion de Departamento 4B</p>
+        </div>
       </div>
 
-      <nav class="hud-tabs" aria-label="Navegacion principal">
-        <button class="hud-tab active" data-view="resumen">Resumen y Cuotas</button>
-        <button class="hud-tab" data-view="balances">Division por Roomie</button>
-        <button class="hud-tab" data-view="auditoria">Historial de Pagos</button>
-      </nav>
+      <form id="formLogin" novalidate>
+        <div class="form-field">
+          <label for="loginCorreo">Correo electronico o usuario</label>
+          <input type="text" id="loginCorreo" placeholder="francisco.rojas@roomietab.mx" autocomplete="off" />
+        </div>
 
-      <div class="session-controls">
-        <label for="selectorUsuario" class="session-label">Sesion activa</label>
-        <select id="selectorUsuario" class="session-select"></select>
-        <span id="badgeRol" class="role-badge">Admin</span>
+        <div class="form-field" style="margin-top: 12px;">
+          <label for="loginPassword">Contrasena</label>
+          <input type="password" id="loginPassword" placeholder="Ingresa tu contrasena" />
+          <span class="field-hint">Clave de demostracion: 1234</span>
+        </div>
+
+        <div id="errorLogin" class="form-error hidden"></div>
+
+        <button type="submit" class="btn-primary login-submit">Entrar al sistema</button>
+      </form>
+
+      <div class="login-divider">
+        <span>Acceso rapido por perfil registrado</span>
       </div>
+
+      <div id="loginQuickList" class="quick-accounts"></div>
+
+      <button type="button" id="btnVolverPanel" class="btn-close login-back">Volver al panel sin cambiar cuenta</button>
     </div>
-  </header>
+  </div>
 
-  <main class="container">
-    <!-- Alerta de permisos para rol Invitado -->
-    <div id="bannerInvitado" class="notice-bar hidden">
-      Modo de solo lectura activo. El perfil Invitado puede auditar movimientos y comprobantes, pero no registrar ni liquidar cuotas.
-    </div>
-
-    <!-- Barra de acciones y metricas clave -->
-    <section class="summary-grid">
-      <article class="metric-card">
-        <span class="metric-label">Gasto total del periodo</span>
-        <strong class="metric-value mono" id="kpiTotal">$0.00</strong>
-        <span class="metric-sub" id="kpiConteo">0 cuotas registradas</span>
-      </article>
-
-      <article class="metric-card">
-        <span class="metric-label">Saldo liquidado</span>
-        <strong class="metric-value mono text-success" id="kpiPagado">$0.00</strong>
-        <span class="metric-sub">Comprobantes verificados</span>
-      </article>
-
-      <article class="metric-card">
-        <span class="metric-label">Pendiente por cubrir</span>
-        <strong class="metric-value mono text-warning" id="kpiPendiente">$0.00</strong>
-        <span class="metric-sub">Requiere liquidacion</span>
-      </article>
-
-      <article class="metric-card action-card">
-        <div>
-          <span class="metric-label">Nueva operacion</span>
-          <p class="action-hint">Valida fronteras de entrada y asigna division</p>
-        </div>
-        <button id="btnAbrirCuota" class="btn-primary">Registrar cuota</button>
-      </article>
-    </section>
-
-    <!-- VISTA 1: Resumen y Cuotas -->
-    <section id="view-resumen" class="view-section active">
-      <div class="section-header">
-        <div>
-          <h1>Cuotas compartidas</h1>
-          <p class="section-desc">Control de servicios, renta y gastos operativos del hogar.</p>
-        </div>
-        <div class="filter-group">
-          <button class="filter-pill active" data-filter="TODAS">Todas</button>
-          <button class="filter-pill" data-filter="LUZ">Luz</button>
-          <button class="filter-pill" data-filter="AGUA">Agua</button>
-          <button class="filter-pill" data-filter="RENTA">Renta</button>
-        </div>
-      </div>
-
-      <div id="gridCuotas" class="cuotas-grid"></div>
-    </section>
-
-    <!-- VISTA 2: Division por Roomie -->
-    <section id="view-balances" class="view-section">
-      <div class="section-header">
-        <div>
-          <h1>Balance por integrante</h1>
-          <p class="section-desc">Desglose individual segun regla de reparto (Equitativa, Porcentaje o Monto Exacto).</p>
-        </div>
-      </div>
-      <div id="gridRoomies" class="roomies-grid"></div>
-    </section>
-
-    <!-- VISTA 3: Historial de Pagos -->
-    <section id="view-auditoria" class="view-section">
-      <div class="section-header">
-        <div>
-          <h1>Bitacora de liquidaciones</h1>
-          <p class="section-desc">Registro cronologico de abonos y archivos adjuntos validados.</p>
-        </div>
-        <button id="btnResetDemo" class="btn-secondary">Restaurar datos base</button>
-      </div>
-      <div class="table-wrapper">
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Folio</th>
-              <th>Fecha</th>
-              <th>Concepto</th>
-              <th>Integrante</th>
-              <th>Comprobante</th>
-              <th class="text-right">Monto abonado</th>
-            </tr>
-          </thead>
-          <tbody id="tablaPagosBody"></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-
-  <!-- MODAL: Registrar Cuota (Validacion P4 Valores Limite + P5 Allpairs) -->
   <div id="modalCuota" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tituloModalCuota">
     <div class="modal-card">
       <div class="modal-header">
@@ -183,11 +222,11 @@
             <label id="labelDivisionCustom">Distribucion entre integrantes</label>
             <div class="split-inputs">
               <div>
-                <span class="mini-label">Diego Verduzco (Casero / Admin)</span>
+                <span class="mini-label">Francisco Rojas (Casero / Admin)</span>
                 <input type="number" id="splitUser1" value="50" />
               </div>
               <div>
-                <span class="mini-label">Sofia Rebeca (Roomie)</span>
+                <span class="mini-label">Diego Verduzco (Roomie)</span>
                 <input type="number" id="splitUser2" value="50" />
               </div>
             </div>
@@ -218,7 +257,6 @@
     </div>
   </div>
 
-  <!-- MODAL: Procesar Pago (Validacion P3 Ruta Basica) -->
   <div id="modalPago" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tituloModalPago">
     <div class="modal-card">
       <div class="modal-header">
