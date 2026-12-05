@@ -43,7 +43,6 @@ body {
   display: none !important;
 }
 
-/* HUD Superior */
 .topbar {
   background: var(--bg-surface);
   border-bottom: 1px solid var(--border-subtle);
@@ -77,6 +76,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .brand-name {
@@ -92,7 +92,6 @@ body {
   border-left: 1px solid var(--border-strong);
 }
 
-/* Selector flotante estilo HUD Airbnb */
 .hud-tabs {
   display: flex;
   background: var(--bg-surface);
@@ -127,6 +126,7 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .session-label {
@@ -153,7 +153,11 @@ body {
   color: var(--text-primary);
 }
 
-/* Contenedor principal */
+.btn-login-nav {
+  padding: 6px 12px;
+  font-size: 0.8rem;
+}
+
 .container {
   max-width: 1180px;
   margin: 0 auto;
@@ -170,7 +174,6 @@ body {
   margin-bottom: 24px;
 }
 
-/* KPIs */
 .summary-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -221,7 +224,6 @@ body {
   margin: 6px 0 14px;
 }
 
-/* Botones */
 .btn-primary {
   background: var(--accent-brand);
   color: #FFFFFF;
@@ -258,7 +260,6 @@ body {
   background: #F3F4F6;
 }
 
-/* Secciones */
 .view-section {
   display: none;
 }
@@ -308,7 +309,6 @@ body {
   font-weight: 600;
 }
 
-/* Tarjetas de Cuotas */
 .cuotas-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
@@ -394,14 +394,12 @@ body {
   border-top: 1px solid var(--border-subtle);
 }
 
-/* Roomies Grid */
 .roomies-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
   gap: 18px;
 }
 
-/* Tabla Bitacora */
 .table-wrapper {
   background: var(--bg-surface);
   border: 1px solid var(--border-subtle);
@@ -431,7 +429,96 @@ body {
 
 .text-right { text-align: right !important; }
 
-/* Modales */
+.login-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--bg-page);
+}
+
+.login-card {
+  width: 100%;
+  max-width: 440px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  padding: 28px;
+  box-shadow: var(--shadow-modal);
+}
+
+.login-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.login-title {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.login-subtitle {
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+}
+
+.login-submit {
+  width: 100%;
+  margin-top: 18px;
+}
+
+.login-divider {
+  margin: 22px 0 14px;
+  text-align: center;
+  border-top: 1px solid var(--border-subtle);
+  position: relative;
+}
+
+.login-divider span {
+  position: relative;
+  top: -10px;
+  background: var(--bg-surface);
+  padding: 0 10px;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+}
+
+.quick-accounts {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.quick-account-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  background: var(--bg-page);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  transition: border-color 0.15s ease;
+}
+
+.quick-account-btn:hover {
+  border-color: var(--text-primary);
+}
+
+.login-back {
+  display: block;
+  width: 100%;
+  text-align: center;
+  margin-top: 16px;
+}
+
 .modal-backdrop {
   position: fixed;
   inset: 0;
