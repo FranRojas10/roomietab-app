@@ -28,7 +28,8 @@ document.addEventListener('DOMContentLoaded', () => {
   setInterval(() => {
     const modalCuotaAbierto = !document.getElementById('modalCuota').classList.contains('hidden');
     const modalPagoAbierto = !document.getElementById('modalPago').classList.contains('hidden');
-    if (!modalCuotaAbierto && !modalPagoAbierto) {
+    const loginAbierto = !document.getElementById('loginView').classList.contains('hidden');
+    if (!modalCuotaAbierto && !modalPagoAbierto && !loginAbierto) {
       cargarEstado();
     }
   }, 3000);
@@ -40,9 +41,57 @@ window.addEventListener('popstate', () => {
 
 function sincronizarRutaActual() {
   const path = window.location.pathname;
+  if (path === '/login') {
+    mostrarLogin();
+    return;
+  }
+  ocultarLogin(false);
   const vista = RUTAS_A_VISTA[path] || 'resumen';
   activarVista(vista, false);
 }
+
+function mostrarLogin() {
+  renderizarCuentasRapidasLogin();
+  document.getElementById('errorLogin').classList.add('hidden');
+  document.getElementById('formLogin').reset();
+  const actual = obtenerUsuarioActivo();
+  if (actual) {
+    const slug = actual.nombre.toLowerCase().replace(/\s+/g, '.');
+    document.getElementById('loginCorreo').value = `${slug}@roomietab.mx`;
+  }
+  document.getElementById('appShell').classList.add('hidden');
+  document.getElementById('loginView').classList.remove('hidden');
+  window.history.pushState({ vista: 'login' }, '', '/login');
+}
+
+function ocultarLogin(pushHistory = true) {
+  document.getElementById('loginView').classList.add('hidden');
+  document.getElementById('appShell').classList.remove('hidden');
+  if (pushHistory) {
+    window.history.pushState({ vista: 'resumen' }, '', '/cuotas');
+  }
+}
+
+function renderizarCuentasRapidasLogin() {
+  const contenedor = document.getElementById('loginQuickList');
+  if (!contenedor) return;
+  contenedor.innerHTML = estadoGlobal.usuarios.map((u) => `
+    <button type="button" class="quick-account-btn" onclick="iniciarSesionRapida(${u.id})">
+      <div>
+        <strong style="font-size:0.88rem; display:block;">${u.nombre}</strong>
+        <span class="field-hint">${u.habitacion}</span>
+      </div>
+      <span class="role-badge">${u.rol === 'Admin' ? 'Casero / Admin' : u.rol}</span>
+    </button>
+  `).join('');
+}
+
+window.iniciarSesionRapida = function (id) {
+  usuarioActivoId = Number(id);
+  renderizarSelectorUsuarios();
+  renderizarTodo();
+  ocultarLogin(true);
+};
 
 function activarVista(vista, pushHistory = true) {
   document.querySelectorAll('.hud-tab').forEach((b) => {
@@ -257,6 +306,48 @@ function configurarEventos() {
     btn.addEventListener('click', () => {
       activarVista(btn.dataset.view, true);
     });
+  });
+
+  document.getElementById('btnAbrirLogin').addEventListener('click', () => {
+    mostrarLogin();
+  });
+
+  document.getElementById('btnVolverPanel').addEventListener('click', () => {
+    ocultarLogin(true);
+  });
+
+  document.getElementById('formLogin').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const errorBox = document.getElementById('errorLogin');
+    errorBox.classList.add('hidden');
+
+    const correo = document.getElementById('loginCorreo').value.trim().toLowerCase();
+    const pass = document.getElementById('loginPassword').value.trim();
+
+    if (!correo || !pass) {
+      errorBox.textContent = 'Ingresa tu correo o usuario y tu contrasena.';
+      errorBox.classList.remove('hidden');
+      return;
+    }
+
+    if (pass !== '1234' && pass !== 'roomie2026') {
+      errorBox.textContent = 'Contrasena incorrecta. Usa la clave de demostracion 1234.';
+      errorBox.classList.remove('hidden');
+      return;
+    }
+
+    const encontrado = estadoGlobal.usuarios.find((u) => {
+      const slug = u.nombre.toLowerCase().replace(/\s+/g, '.');
+      return correo.includes(slug) || correo.includes(u.nombre.toLowerCase().split(' ')[0]);
+    });
+
+    if (encontrado) {
+      usuarioActivoId = encontrado.id;
+    }
+
+    renderizarSelectorUsuarios();
+    renderizarTodo();
+    ocultarLogin(true);
   });
 
   document.getElementById('selectorUsuario').addEventListener('change', (e) => {
